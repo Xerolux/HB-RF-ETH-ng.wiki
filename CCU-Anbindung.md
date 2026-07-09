@@ -14,9 +14,10 @@ Die HB-RF-ETH-ng Platine stellt das Funkmodul per **UDP Raw-UART** (Port 2001) i
 
 ### 1. CCU-IP in HB-RF-ETH-ng eintragen
 
-1. Web-UI öffnen: `http://hb-rf-eth-ng-XXXXXX.local`
-2. **Einstellungen** → **CCU IP-Adresse** eintragen
-3. Speichern und Neustart bestätigen
+1. Web-UI öffnen: `http://hb-rf-eth-ng-XXXXxx.local`
+2. Mit **Benutzername + Passwort** anmelden
+3. **Einstellungen** → **CCU IP-Adresse** eintragen
+4. Speichern und Neustart bestätigen
 
 ### 2. HB-RF-ETH-Paket auf der CCU installieren
 

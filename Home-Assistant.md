@@ -4,7 +4,7 @@ Die HB-RF-ETH-ng Firmware unterstützt eine vollständige Integration in Home As
 
 ## Voraussetzungen
 
-- MQTT-Broker läuft in Home Assistant (z.B. [Mosquitto Broker Add-on](https://github.com/home-assistant/addons/tree/master/mosquitto))
+- MQTT-Broker läuft in Home Assistant (z. B. [Mosquitto Broker Add-on](https://github.com/home-assistant/addons/tree/master/mosquitto))
 - MQTT-Integration ist in Home Assistant aktiviert
 
 ## Einrichtung
@@ -16,8 +16,10 @@ Die HB-RF-ETH-ng Firmware unterstützt eine vollständige Integration in Home As
 3. Broker-Adresse und Port eintragen (Standard: Port 1883)
 4. Optional: Benutzername und Passwort
 5. **„Home Assistant Discovery" aktivieren** (Standard: deaktiviert!)
-6. Topic-Präfix nach Bedarf anpassen (Standard: `hb-rf-eth`)
-7. Speichern
+6. Topic-Präfix nach Bedarf anpassen (Standard: `hb_rf_eth_ng`)
+7. Optional: TLS-Verschlüsselung (mit/ohne Zertifikats-Verify, mTLS)
+8. Optional: Kommando-Topic aktivieren und Kommando-Token setzen (schutz vor unbefugten Befehlen)
+9. Speichern
 
 ### Schritt 2: In Home Assistant prüfen
 
@@ -36,16 +38,21 @@ Nach dem Speichern verbindet sich die Firmware mit dem MQTT-Broker. Die Entität
 | `sensor.hb_rf_eth_ng_temperature` | ESP32-Temperatur | °C |
 | `sensor.hb_rf_eth_ng_supply_voltage` | Versorgungsspannung | V |
 | `sensor.hb_rf_eth_ng_uptime` | Laufzeit | Sekunden |
-| `sensor.hb_rf_eth_ng_uptime_text` | Laufzeit (lesbar) | z.B. „2 d, 3 h, 15 m" |
+| `sensor.hb_rf_eth_ng_uptime_text` | Laufzeit (lesbar) | z. B. „2 d, 3 h, 15 m" |
 | `sensor.hb_rf_eth_ng_current_version` | Aktuelle Firmware-Version | – |
 | `sensor.hb_rf_eth_ng_latest_version` | Neueste verfügbare Version | – |
 | `sensor.hb_rf_eth_ng_board_revision` | Hardware-Revision | – |
+| `sensor.hb_rf_eth_ng_reset_reason` | Grund des letzten Neustarts | – |
+| `sensor.hb_rf_eth_ng_heap_free` | freier Heap | Bytes |
+| `sensor.hb_rf_eth_ng_heap_largest_block` | größter freier Block | Bytes |
 
 ### Binäre Sensoren
 
 | Entität | Beschreibung |
 |---------|-------------|
 | `binary_sensor.hb_rf_eth_ng_update_available` | Firmware-Update verfügbar |
+| `binary_sensor.hb_rf_eth_ng_eth_link` | Ethernet-Link |
+| `binary_sensor.hb_rf_eth_ng_ntp_synced` | NTP synchronisiert |
 
 ### Buttons
 
@@ -63,29 +70,37 @@ Nach dem Speichern verbindet sich die Firmware mit dem MQTT-Broker. Die Entität
 ## MQTT-Topic-Struktur
 
 ```
-hb-rf-eth/                      ← Topic-Präfix (konfigurierbar)
+hb_rf_eth_ng/                    ← Topic-Präfix (konfigurierbar)
 ├── status/
-│   ├── cpu_usage
-│   ├── memory_usage
-│   ├── temperature
-│   ├── supply_voltage
-│   ├── uptime
-│   ├── uptime_text
-│   ├── version
-│   ├── latest_version
-│   ├── update_available
-│   └── board_revision
-└── command/
+│   ├── cpu_usage, memory_usage, temperature, supply_voltage
+│   ├── uptime, uptime_text
+│   ├── version, latest_version, update_available, board_revision
+│   ├── reset_reason
+│   ├── heap_free, heap_largest_block
+│   ├── ntp_synced
+│   ├── eth_link, eth_speed, eth_duplex, eth_ip, eth_gateway
+│   ├── radio_type, radio_serial, radio_firmware
+│   ├── ota_state                  ← idle/checking/starting/downloading/flashing/success/failed
+│   └── ota_progress               ← 0–100
+├── event/                         ← transient
+│   ├── update_started, update_downloading, update_finished
+│   └── command_rejected
+└── command/                       ← nur wenn commandEnabled
     ├── restart
     ├── factory_reset
     └── update
 
-homeassistant/                  ← HA Discovery-Prefix
-├── sensor/
-├── binary_sensor/
-├── button/
-└── update/
+homeassistant/                     ← HA Discovery-Prefix (konfigurierbar)
+├── sensor/  ├── binary_sensor/  ├── button/  └── update/
 ```
+
+## OTA-Status-Maschine
+
+Die Firmware veröffentlicht den OTA-Fortschritt live auf den Topics `status/ota_state` und `status/ota_progress` (0–100 %). Zustände: `idle → checking → starting → downloading → flashing → success/failed`. In Home Assistant über die Update-Entität sichtbar.
+
+## Kommando-Topic (optional)
+
+Wenn das Kommando-Topic aktiviert ist, kann die Firmware Befehle (Restart, OTA, Factory-Reset) über MQTT empfangen. Ein optionales **Kommando-Token** (Shared Secret, 8–63 Zeichen) schützt vor unbefugten Befehlen. Ohne Token akzeptiert das Gerät jeden Befehl auf dem Kommando-Topic.
 
 ## Beispiel-Dashboard (YAML)
 
@@ -111,9 +126,6 @@ cards:
       - type: button
         entity: button.hb_rf_eth_ng_restart
         name: Neustart
-      - type: button
-        entity: button.hb_rf_eth_ng_factory_reset
-        name: Factory Reset
 
   - type: entities
     title: Firmware
@@ -130,16 +142,17 @@ cards:
 
 - HA-Integration ist standardmäßig **deaktiviert** und muss explizit aktiviert werden
 - Alle Commands (Restart, Factory Reset, Update) werden im Systemlog protokolliert
+- Bei aktivem Kommando-Token muss jeder Befehl das Token enthalten, sonst wird er mit `event/command_rejected` abgewiesen
 - Die Web-UI-Authentifizierung bleibt unabhängig davon aktiv
 
 ## Fehlerbehebung
 
 **Entitäten erscheinen nicht in HA:**
 
-1. MQTT-Verbindung in der Web-UI prüfen (Verbindungsstatus)
+1. MQTT-Verbindung in der Web-UI prüfen (Status-Chip im Monitoring-Hero)
 2. MQTT-Logs in Home Assistant prüfen
 3. Sicherstellen, dass „Home Assistant Discovery" aktiviert ist
-4. Prüfen, ob der Discovery-Topic (`homeassistant/`) vom Broker erreicht wird:
+4. Prüfen, ob der Discovery-Topic vom Broker erreicht wird:
 
 ```bash
 mosquitto_sub -h <broker-ip> -t "homeassistant/#" -v

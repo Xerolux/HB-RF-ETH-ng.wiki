@@ -1,107 +1,133 @@
 # Web-UI
 
-Die HB-RF-ETH-ng Firmware bietet eine moderne, vollständig responsive Web-Oberfläche, die auf Vue.js 3 basiert.
+Die Web-UI ist die zentrale Bedienoberfläche der HB-RF-ETH-ng Firmware. Sie läuft direkt auf dem ESP32 und ist über `http://hb-rf-eth-ng-XXXXxx.local` (bzw. die IP-Adresse) im Browser erreichbar.
 
-## Zugang
+## Zugriff
 
-| Zugangsweg | URL |
-|-----------|-----|
-| mDNS | `http://hb-rf-eth-ng-XXXXXX.local` |
-| IP-Adresse | `http://192.168.x.x` |
-| Standard-Passwort | `admin` (sofort ändern!) |
+1. Gerät per Ethernet mit dem Netzwerk verbinden
+2. Im Browser `http://hb-rf-eth-ng-XXXXxx.local` öffnen (mDNS) – alternativ die IP aus dem DHCP-Lease
+3. Login mit **Benutzername** (Standard `admin`) und **Passwort** (Standard `admin`)
+4. Beim ersten Start wird ein Passwortwechsel erzwungen
 
-## Sprachen
+> 🔐 Der Token wird in der `sessionStorage` des Browsers gespeichert (nicht im dauerhaften `localStorage`). Nach 5 Minuten Inaktivität erfolgt ein automatischer Logout.
 
-Die Web-UI ist in 10 Sprachen verfügbar:
-🇩🇪 Deutsch · 🇬🇧 Englisch · 🇪🇸 Spanisch · 🇫🇷 Französisch · 🇮🇹 Italienisch · 🇳🇱 Niederländisch · 🇳🇴 Norwegisch · 🇵🇱 Polnisch · 🇨🇿 Tschechisch · 🇸🇪 Schwedisch
+## Design
 
-## Design-Features
+Die Web-UI bietet **zwei vollständig unabhängige Designs**, die geräteweit umgeschaltet werden können.
 
-- **Responsive Design** – optimiert für Desktop, Tablet und Smartphone
-- **Dark/Light-Mode** – umschaltbar über Toggle in der Navigation
-- **Glassmorphic Design** – modernes, transparentes UI mit Gradient-Elementen
-- **Dashboard** – 3-Spalten-Grid auf Desktop, kompakte Ansicht auf Mobile
+### Glass-UI (Standard)
+- Oranger Akzent (`#f26a3d`) im HB-RF-ETH-Markenfarbton
+- Glassmorphe Karten mit weichen Radien, modernes Dashboard-Feeling
+- Runde Navigations-Pill oben
+
+### NewDesign (experimentell)
+- Smaragdgrüne Industrie-Palette (`#2F8B57`), token-basiert
+- Flache 4-px-Kartenradien, aktive Navigationspunkte als grüne Balken
+- Fixe 360-px-Seitenleiste (Desktop) + Top-Bar; kollabiert auf Mobile zu einem Slide-Over-Panel
+- Korrekter Dark-Mode mit gedämpften Anthrazit-Tönen (Sidebar `#24272B`, Header `#25282C`)
+
+**Umschaltung:** *Einstellungen > Experimental > Neues Design (experimentell)*. Die Wahl wird geräteweit in NVS gespeichert und gilt browserübergreifend – auch nach Reboots.
+
+### Light/Dark-Theme
+Manuelle Umschaltung über das Sonne/Mond-Icon in der Top-Bar. Persistent gespeichert, token-basiert (dieselben Regeln funktionieren in beiden Themes).
+
+### Marken-Logo
+Ein dreiblättriges Symbol mit festem Gradient (`#D96A5A → #EAA08E`) als Inline-SVG. Es ist in Sidebar, Top-Bar, Mobile-Panel und auf der Login-Seite zu sehen und in beiden Designs identisch.
+
+## PWA (Progressive Web App)
+
+Die Web-UI ist als PWA installierbar:
+- **Android (Chrome/Edge/Brave):** „App installieren"
+- **iOS Safari:** „Zum Home-Bildschirm"
+- Öffnet in einem eigenständigen Fenster ohne Browser-Chrome, mit der Markenfarbe als Status-Leiste
+
+> Hinweis: Die PWA ermöglicht Installation und Standalone-Anzeige, aber **keine** Offline-Nutzung – es gibt keinen Service-Worker / keinen Offline-Cache. Asset-Referenzen werden nach Firmware-Updates per Cache-Busting automatisch aktualisiert.
+
+## Mehrsprachigkeit
+
+10 Sprachen werden unterstützt, automatisch anhand der Browser-Sprache erkannt:
+
+| Code | Sprache | Code | Sprache |
+|------|---------|------|---------|
+| de | Deutsch | es | Español |
+| en | English | pl | Polski |
+| fr | Français | cs | Čeština |
+| nl | Nederlands | no | Norsk |
+| it | Italiano | sv | Svenska |
+
+Die Wahl wird in `localStorage` gespeichert und kann jederzeit über den Sprachwähler in der Top-Bar geändert werden.
 
 ## Seiten-Übersicht
 
-### Dashboard (Startseite)
-- Systeminformationen: Firmware-Version, Hardware-Revision
-- Netzwerkstatus: Ethernet-Verbindung, Geschwindigkeit, Duplex-Modus
-- Funkmodul: Typ, Seriennummer, Firmware-Version, BidCos/HmIP MAC, SGTIN
-- Performance: CPU-Auslastung, Speichernutzung (mit Farbindikator)
-- Hardware: Temperatur, Versorgungsspannung (mit Farbindikator)
-- Verbundene CCU: IP:Port der aktuellen Raw-UART-Verbindung
-- Update-Banner bei verfügbarer neuer Version
+### Dashboard (`/`)
+Startseite mit Systemübersicht: Status-Chips (Ethernet online/offline, LAN), Stats-Grid mit Metrik-Karten (Uptime, CPU, Speicher, Spannung, Temperatur), Funkmodul-Infos (Typ, Seriennummer, Firmware, MACs, SGTIN), Supporter-Badge und Reset-Reason.
 
-### Einstellungen
-- Netzwerk (IPv4 + IPv6)
-- CCU-IP-Adresse
-- Zeitquelle (NTP, DCF77, GPS)
-- LED-Helligkeit und LED-Programme
+### Monitoring (`/monitoring`)
+Konfiguration der fünf Monitoring-Systeme (SNMP, CheckMK, MQTT, **Prometheus**, **Syslog**) und der Event-Benachrichtigungen (Webhook/Telegram/E-Mail). Fünf dynamische Status-Chips im Hero zeigen den Live-Zustand. Pro-Ziel-Verbindungstests verfügbar.
 
-### Monitoring
-- SNMP-Konfiguration
-- CheckMK-Konfiguration
-- MQTT-Konfiguration mit Home Assistant Discovery
+### Einstellungen (`/settings`)
+Sechs Tabs:
+- **Allgemein** – Hostname, Sicherheit (Benutzername, Supporter-Key)
+- **Netzwerk** – IPv4/IPv6, DHCP/statisch, CCU-IP, DNS
+- **Zeit** – Zeitquelle (NTP/DCF77/GPS), NTP-Server, DCF-Offset, GPS-Baudrate
+- **Backup** – Konfiguration exportieren/importieren
+- **Lizenz** – Lizenz- und Urheberrechtshinweise (siehe unten)
+- **Experimental** – experimentelle Funktionen (siehe unten)
 
-### Firmware Update
-- Datei-Upload (`.bin`)
-- URL-Download mit Quick-Button für neueste Version
-- Factory Reset
+#### Lizenz-Tab
 
-### Systemlog
-- Live-Ansicht der Systemlogs
-- 3-Sekunden-Polling (automatische Aktualisierung)
-- Manuelle Aktualisierung
-- Download des kompletten Logs
-- Ein/Aus-Schalter für Polling
+Zeigt die rechtlichen Informationen zur Firmware:
+- **Firmware-Lizenz:** Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0) – sowohl für die Firmware als auch die Hardware
+- **Modernisierte Fork** von Xerolux (2025), basierend auf der originalen HB-RF-ETH Firmware von Alexander Reinert (2022), aktualisiert auf ESP-IDF 6.0 und moderne WebUI-Technologien (Vue 3, Vite, Pinia)
+- **Copyright-Hinweise:** `Copyright (c) 2025, Xerolux` (Fork) und `Copyright (c) 2022, Alexander Reinert` (Original)
+- **Software Dritter:** Die Firmware enthält freie Software Dritter (ESP-IDF, mbedTLS, cJSON, Bootstrap, Vue etc.), die unter verschiedenen Lizenzbedingungen weitergegeben wird – „wie es ist", ohne Garantie
+- Links zum Original-Autor, GitHub-Repository und Dokumentation
 
-### Passwort ändern
-- Altes Passwort bestätigen
-- Neues Passwort mit Stärke-Anzeige
+> ⚠️ **Wichtig zur Lizenz:** CC BY-NC-SA 4.0 erlaubt keine **kommerzielle** Nutzung. Bei Weitergabe müssen Urheber genannt (BY), keine kommerziellen Nutzungen zugelassen (NC) und dieselbe Lizenz verwendet werden (SA).
 
-### Über
-- Versionsinformationen
-- Vollständiger Changelog (Markdown-gerendert, in Modal)
-- Links zu GitHub, Sponsor-Optionen (PayPal, Buy Me a Coffee)
+#### Experimental-Tab
 
-## Farbindikatoren
+Hier befinden sich Funktionen, die noch getestet werden. Eine Warnung weist darauf hin: *„Diese Funktionen sind zum Testen gedacht. Es gibt keine Garantie auf Funktion oder Darstellung."*
 
-### Versorgungsspannung
-| Bereich | Farbe | Bedeutung |
-|---------|-------|-----------|
-| 4.75V – 5.25V | Grün | Normal |
-| 4.5V – 4.75V oder 5.25V – 5.5V | Gelb | Warnung |
-| < 4.5V oder > 5.75V | Rot | Kritisch |
+| Funktion | Beschreibung |
+|----------|--------------|
+| **Testdesign (NewDesign)** | Aktiviert das experimentelle smaragdgrüne Industrie-Layout. Die Auswahl wird geräteweit in NVS gespeichert und bleibt nach einem Neustart sowie browserübergreifend erhalten. Siehe [Design](#design). |
+| **Neustart-Sync (Flash-Pause)** | Nach einem Neustart (durch Firmware-Update oder Einstellungsänderung) wird die Ethernet-Verbindung für ca. **35 Sekunden** getrennt, bevor das Gerät neu startet. So erkennt der CCU-Watchdog (30 s Timeout) den Verbindungsabbruch und startet die CCU sauber neu – dadurch werden veraltete Verbindungen vermieden. |
 
-### Temperatur
-| Bereich | Farbe | Bedeutung |
-|---------|-------|-----------|
-| < 65°C | Grün | Normal |
-| 65°C – 75°C | Gelb | Warnung |
-| > 75°C | Rot | Kritisch – Kühlung verbessern |
+> Beim Neustart-Sync zeigt das Countdown-Overlay zwei Phasen an (Sync-Phase + Restart-Phase). Ohne Neustart-Sync läuft nur eine einzige 30-s-Restart-Phase. Die Einstellung ist nur relevant, wenn die CCU nach einem Platinen-Neustart hängen bleibt.
 
-### CPU / RAM
-| Bereich | Farbe |
-|---------|-------|
-| < 50% | Grün |
-| 50% – 80% | Gelb |
-| > 80% | Rot |
+### Firmware (`/firmware`)
+Update-Verwaltung: Datei-Upload, Online-URL, **Release-Archiv-Browser** (aus dem Flash, offline-fähig), Beta-Kanal-Umschaltung, Supporter-Key. Zeigt OTA-Status-Maschine mit Live-Fortschritt. Update-Banner oben + Mini-Punkt in der Navigation bei verfügbarer neuer Version.
 
-## Session-Management
+### Systemlog (`/systemlog`)
+**Live-Log über WebSocket** (`/api/log/stream`, bis zu 4 parallele Tabs) – ersetzt das frühere Polling. Persistierter Ring-Buffer aktivierbar/deaktivierbar, Log-Download, und ein **Teilen**-Button (lädt einen redigierten Diagnose-Report zu einem Paste-Service hoch).
 
-- **Auto-Logout** nach 10 Minuten Inaktivität
-- Session-Token im `localStorage` gespeichert (Tab-übergreifend synchronisiert)
-- Neustart-Bestätigungsdialoge bei kritischen Aktionen
+### Passwort ändern (`/change-password`)
+Passwortwechsel mit Bestätigung des aktuellen Passworts. Wird beim ersten Login erzwungen.
+
+### Über (`/about`)
+Projekt- und Fork-Informationen, Versionsnummer (live aus `/sysinfo.json`).
+
+## Interaktive Elemente
+
+- **Status-Chips/Pills** – online/offline, LAN, Supporter-Status, Ethernet-Speed
+- **Countdown-Overlay** – beim Neustart: Vollbild-Countdown, optional Flash-Pause-Sync (2 Phasen) und automatischer Reload
+- **Toast-Benachrichtigungen** – Erfolg/Warnung/Fehler mit Auto-Ausblenden
+- **Update-Banner** – dismissible, sobald eine neue Version verfügbar ist
+- **Hero-Bereiche** – jede Seite hat einen Hero mit Status-Chips
 
 ## Technologie-Stack
 
 | Komponente | Version |
-|-----------|---------|
-| Vue.js | 3.5.x |
+|------------|---------|
+| Vue.js | 3.5 |
 | Vue Router | 5 |
 | Pinia | 3 |
-| Bootstrap Vue Next | 0.43.x |
-| Vue i18n | 11 |
-| Vite | 6.x |
-| Axios | – |
+| Vue I18n | 11 |
+| Bootstrap | 5.3 |
+| Bootstrap Vue Next | 0.45 |
+| Axios | 1.x |
+| Vuelidate | 2 |
+| Vite (Build) | 8 |
+
+Die UI wird als **Single-Bundle** gebaut (kein Code-Splitting), da das ESP32-HTTP-Backend nur eine feste Menge an Asset-Dateien ausliefert. Asset-Namen erhalten einen Cache-Busting-Query-Parameter, damit nach Firmware-Updates immer die aktuellen Dateien geladen werden.

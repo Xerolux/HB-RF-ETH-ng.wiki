@@ -4,11 +4,12 @@ Ein Werksreset setzt alle Einstellungen auf die Standardwerte zurück. Alle gesp
 
 ## Wann ist ein Werksreset sinnvoll?
 
-- Passwort vergessen
 - Netzwerkeinstellungen verhindern den Zugriff
 - Anhaltende Fehler oder Abstürze
-- Vor einer Firmware-Downgrade
+- Vor einem Firmware-Downgrade
 - NVS-Speicher ist voll
+
+> 💡 **Nur das Passwort vergessen?** Dann ist **kein** Werksreset mehr nötig – der [„Passwort vergessen?"-Flow](Fehlerbehebung#wenn-das-passwort-vergessen-ist) setzt das Passwort ohne Datenverlust (Token + Board-Tasten-Bestätigung).
 
 ## Methode 1: Taster (Hardware)
 
@@ -22,32 +23,32 @@ Ein Werksreset setzt alle Einstellungen auf die Standardwerte zurück. Alle gesp
 
 ## Methode 2: Web-UI
 
-1. Web-UI öffnen und anmelden
-2. **Firmware Update** Seite aufrufen
-3. Button **„Factory Reset"** klicken
-4. Bestätigung im Dialog klicken
-5. Platine startet neu
+1. Web-UI öffnen und mit **Benutzername + Passwort** anmelden
+2. Den **Werksreset**-Button betätigen (in den Einstellungen bzw. im Mobile-Menü)
+3. Bestätigung im Dialog klicken
+4. Platine startet neu
+
+> Alternativ per API: `POST /api/factory-reset` (Auth erforderlich).
 
 ## Einstellungen nach dem Werksreset
 
 | Einstellung | Standardwert |
 |-------------|-------------|
-| Hostname | `HB-RF-ETH-ng-XXXXXX` (XXXXXX = letzte 3 MAC-Bytes) |
+| Hostname | `HB-RF-ETH-ng-XXXXxx` (XXXXXX = letzte 3 MAC-Bytes) |
 | Netzwerk | DHCP aktiviert |
-| Admin-Passwort | `admin` |
+| Benutzername | `admin` |
+| Passwort | `admin` (muss beim ersten Login geändert werden) |
 | Zeitquelle | NTP (`pool.ntp.org`) |
 | CCU-IP | leer |
-| LED-Helligkeit | 100% |
-| SNMP | deaktiviert |
-| CheckMK | deaktiviert |
-| MQTT | deaktiviert |
+| LED-Helligkeit | 100 % |
+| Monitoring (SNMP/CheckMK/MQTT/Prometheus/Syslog) | deaktiviert |
 
-> ⚠️ **Wichtig:** Das Passwort `admin` **sofort nach dem Reset ändern!**
+Der Werksreset löscht beide NVS-Namespaces (`HB-RF-ETH` und `monitoring`).
 
 ## Nach dem Werksreset
 
-1. Gerät per mDNS oder DHCP-Lease finden: `http://hb-rf-eth-ng-XXXXXX.local`
-2. Anmelden mit `admin`
-3. Passwort ändern
+1. Gerät per mDNS oder DHCP-Lease finden: `http://hb-rf-eth-ng-XXXXxx.local`
+2. Anmelden mit **Benutzername `admin`** und **Passwort `admin`**
+3. Beim ersten Login wird ein Passwortwechsel erzwungen
 4. Netzwerkeinstellungen konfigurieren: [[Konfiguration]]
 5. CCU-IP eintragen: [[CCU-Anbindung]]

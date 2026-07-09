@@ -14,63 +14,53 @@ Die HB-RF-ETH-ng Firmware bietet eine vollständig konfigurierbare LED-Steuerung
 
 ## LED-Helligkeit
 
-Die Helligkeit aller Status-LEDs kann in den Einstellungen von **0% bis 100%** eingestellt werden.
+Die Helligkeit aller Status-LEDs kann in den Einstellungen von **0 % bis 100 %** eingestellt werden. Die Änderung wird sofort live angewendet (ohne Neustart).
 
-- **0%**: LEDs vollständig aus (für diskrete Installationen)
-- **100%**: maximale Helligkeit (Standard)
+- **0 %**: LEDs vollständig aus (für diskrete Installationen)
+- **100 %**: maximale Helligkeit (Standard)
 
-## System-Zustände und Standard-Blinkmuster
+## System-Zustände (konfigurierbar)
 
-### Standard-Blinkcodes (fest vorgegeben)
+Für jeden der folgenden Systemzustände kann in der Web-UI ein eigenes LED-Muster gewählt werden:
 
-| Muster | Bedeutung |
-|--------|-----------|
-| Grüne LED blinkt abwechselnd mit roter LED | System bootet |
-| Rote LED blinkt schnell, grüne LED aus | Werksreset-Modus (Taster gedrückt) |
-| Rote LED blinkt schnell, grüne LED dauerhaft an | Firmware-Update wird eingespielt |
-| Rote LED blinkt langsam, grüne LED dauerhaft an | Firmware-Update verfügbar |
-| Grüne LED dauerhaft an | System läuft normal |
+| Zustand | Beschreibung | Standard-Muster |
+|---------|-------------|-----------------|
+| Idle (Normalbetrieb) | System läuft, keine besondere Aktivität | An (dauerhaft) |
+| CCU getrennt | keine Raw-UART-Verbindung zur CCU | Langsames Blinken |
+| CCU verbunden | aktive Raw-UART-Verbindung zur CCU | Zweifaches Blinken |
+| Update verfügbar | neue Firmware-Version verfügbar | Schnelles Blinken |
+| Fehler | Systemfehler oder kritischer Zustand | Strobe |
+| Booten | Startvorgang | Schnelles Blinken |
+| Update läuft | OTA-Update wird eingespielt | Langsames Blinken |
 
-## Konfigurierbare LED-Programme
+> Der früher feste „Update verfügbar"-Blinker ist seit der 2.2.x-Serie **vollständig konfigurierbar** und in die Programmtabelle integriert (ersetzt den alten `updateLedBlink`-Schalter).
 
-In der Web-UI können für verschiedene Betriebszustände eigene LED-Muster konfiguriert werden:
-
-### Systemzustände
-
-| Zustand | Beschreibung |
-|---------|-------------|
-| Idle | Normalbetrieb, keine CCU verbunden |
-| CCU verbunden | Aktive Raw-UART-Verbindung zur CCU |
-| Update verfügbar | Neue Firmware-Version verfügbar |
-| Fehler | Systemfehler oder kritischer Zustand |
-| Booten | Startvorgang |
-
-### Verfügbare LED-Muster
+## Verfügbare LED-Muster (11 Effekte)
 
 | Muster | Beschreibung |
 |--------|-------------|
 | Aus | LED dauerhaft aus |
 | An | LED dauerhaft an |
-| Blinken | Regelmäßiges Ein-/Ausschalten |
-| Langsames Blinken | Blinken mit niedrigerer Frequenz |
+| Blinken | regelmäßiges Ein-/Ausschalten |
+| Invertiertes Blinken | umgekehrte Phase zum Blinken |
 | Schnelles Blinken | Blinken mit höherer Frequenz |
-| Breathing | Sanftes Ein- und Ausblenden (Atmungseffekt) |
+| Langsames Blinken | Blinken mit niedrigerer Frequenz |
+| Zweifaches Blinken | zwei kurze Blitze in regelmäßigen Abständen |
+| Dreifaches Blinken | drei kurze Blitze in regelmäßigen Abständen |
+| Breathing | sanftes Ein- und Ausblenden (Atmungseffekt) |
 | Herzschlag | Doppelblitz-Muster wie ein Herzschlag |
-| Strobe | Schnelles Blitzen |
-| SOS | Morse-Code SOS-Muster |
-| Einmaliges Blinken | Kurzer Blitz in regelmäßigen Abständen |
-| Zweifaches Blinken | Zwei kurze Blitze in regelmäßigen Abständen |
+| Strobe | schnelles Blitzen |
 
 ## Konfiguration per Web-UI
 
 1. Web-UI öffnen → **Einstellungen**
 2. Abschnitt **LED-Programme** aufrufen
 3. Für jeden Systemzustand das gewünschte Muster auswählen
-4. LED-Helligkeit einstellen
+4. LED-Helligkeit einstellen (live-Vorschau)
 5. Speichern
 
 ## Alles ausschalten
 
 Um alle LEDs vollständig zu deaktivieren:
-- **Option 1:** LED-Helligkeit auf **0%** setzen
+- **Option 1:** LED-Helligkeit auf **0 %** setzen (einfachster Weg)
 - **Option 2:** Alle LED-Programme auf Muster **„Aus"** setzen

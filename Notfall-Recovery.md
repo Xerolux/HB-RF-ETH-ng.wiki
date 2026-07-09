@@ -1,6 +1,6 @@
 # Notfall-Recovery (USB-Flash)
 
-Diese Seite beschreibt, wie die Firmware direkt per USB/Serial neu aufgespielt werden kann – zum Beispiel wenn OTA-Updates nicht mehr funktionieren, die Platine im Boot-Loop steckt oder die Web-UI nicht erreichbar ist.
+Diese Seite beschreibt, wie die Firmware direkt per USB/Serial neu aufgespielt wird – zum Beispiel wenn OTA-Updates nicht mehr funktionieren, die Platine im Boot-Loop steckt oder die Web-UI nicht erreichbar ist.
 
 ## Wann ist eine Notfall-Recovery notwendig?
 
@@ -18,16 +18,12 @@ Das offizielle Flash-Tool von Espressif.
 
 ### Installation
 
-**Python muss installiert sein** (Python 3.7 oder neuer):
+**Python muss installiert sein** (Python 3.9 oder neuer empfohlen):
 - [python.org/downloads](https://www.python.org/downloads/)
 - Bei Installation „Add Python to PATH" aktivieren
 
 ```bash
-# esptool installieren
 pip install esptool
-
-# Oder mit pip3
-pip3 install esptool
 
 # Version prüfen
 esptool.py version
@@ -42,7 +38,11 @@ python -m esptool version
 
 ## Schritt 1: Firmware herunterladen
 
-Aktuelle `firmware.bin` aus den [GitHub Releases](https://github.com/Xerolux/HB-RF-ETH-ng/releases) herunterladen.
+Für eine vollständige Recovery benötigst du **vier Dateien** aus dem jeweiligen [GitHub Release](https://github.com/Xerolux/HB-RF-ETH-ng/releases):
+- `bootloader.bin`
+- `partitions.bin`
+- `ota_data_initial.bin` (falls im Release enthalten, sonst weglassen)
+- `firmware_*.bin`
 
 ---
 
@@ -56,20 +56,12 @@ Aktuelle `firmware.bin` aus den [GitHub Releases](https://github.com/Xerolux/HB-
    - Beispiel: `Silicon Labs CP210x USB to UART Bridge (COM3)`
    - COM-Nummer merken (hier: `COM3`)
 
-**Per PowerShell:**
-```powershell
-Get-WMIObject Win32_SerialPort | Select-Object Name, DeviceID
-```
-
 ### Linux
 
 ```bash
 ls /dev/ttyUSB* /dev/ttyACM*
-# Oder nach Anschluss:
 dmesg | tail -20 | grep tty
 ```
-
-Typischerweise: `/dev/ttyUSB0`
 
 ### macOS
 
@@ -81,7 +73,7 @@ ls /dev/cu.usbserial* /dev/cu.SLAB*
 
 ## Schritt 3: Platine in Flash-Modus versetzen
 
-Bei der HB-RF-ETH Platine ist kein manuelles Eingreifen nötig – esptool.py versetzt die Platine automatisch in den Flash-Modus.
+Bei der HB-RF-ETH Platine ist meist kein manuelles Eingreifen nötig – esptool.py versetzt die Platine automatisch in den Flash-Modus.
 
 **Falls automatisch nicht klappt (manuelle Methode):**
 1. BOOT-Button auf der Platine gedrückt halten
@@ -99,18 +91,30 @@ Bei der HB-RF-ETH Platine ist kein manuelles Eingreifen nötig – esptool.py ve
 # Linux / macOS
 esptool.py --chip esp32 --port /dev/ttyUSB0 --baud 921600 \
   --before default_reset --after hard_reset \
-  write_flash 0x10000 firmware.bin
+  write_flash \
+    0x1000 bootloader.bin \
+    0x8000 partitions.bin \
+    0xd000 ota_data_initial.bin \
+    0x10000 firmware.bin
+```
 
-# Windows (CMD / PowerShell)
+```cmd
+:: Windows (CMD)
 esptool.py --chip esp32 --port COM3 --baud 921600 ^
   --before default_reset --after hard_reset ^
-  write_flash 0x10000 firmware.bin
+  write_flash 0x1000 bootloader.bin 0x8000 partitions.bin 0xd000 ota_data_initial.bin 0x10000 firmware.bin
+```
+
+### Nur App-Partition aktualisieren (wenn Rest intakt)
+
+```bash
+esptool.py --chip esp32 --port COM3 --baud 921600 write_flash 0x10000 firmware.bin
 ```
 
 ### Mit python (falls esptool.py nicht im PATH)
 
 ```bash
-python -m esptool --chip esp32 --port COM3 --baud 921600 write_flash 0x10000 firmware.bin
+python -m esptool --chip esp32 --port COM3 --baud 921600 write_flash 0x1000 bootloader.bin 0x8000 partitions.bin 0xd000 ota_data_initial.bin 0x10000 firmware.bin
 ```
 
 ### Erwartete Ausgabe
@@ -120,11 +124,10 @@ esptool.py v4.x
 Serial port COM3
 Connecting....
 Chip is ESP32-D0WD-V3 (revision v3.1)
-Features: WiFi, BT, Dual Core, 240MHz, VRef calibration in efuse, Coding Scheme None
 ...
-Compressed 906256 bytes to 530123...
+Compressed 1402816 bytes to 850000...
 Writing at 0x00010000... (100 %)
-Wrote 906256 bytes
+Wrote 1402816 bytes
 Hash of data verified.
 Hard resetting via RTS pin...
 ```
@@ -136,13 +139,11 @@ Hard resetting via RTS pin...
 Falls Probleme mit alten NVS-Einstellungen bestehen, kann der Flash komplett gelöscht werden:
 
 ```bash
-# Flash komplett löschen (alle Einstellungen gehen verloren!)
 esptool.py --chip esp32 --port /dev/ttyUSB0 erase_flash
-
 # Danach Firmware neu flashen (Schritt 4)
 ```
 
-> ⚠️ **Warnung:** Löscht alle Einstellungen, Passwörter und gespeicherte Konfigurationen!
+> ⚠️ **Warnung:** Löscht alle Einstellungen, Passwörter und gespeicherten Konfigurationen!
 
 ---
 
@@ -169,39 +170,10 @@ Nach dem Flash kann der Boot-Vorgang über die serielle Konsole überwacht werde
 5. **Open** klicken
 6. Platine neu starten oder RESET drücken
 
-### Windows: Arduino IDE Serial Monitor
-
-1. Arduino IDE öffnen
-2. Tools → Port → COM3 auswählen
-3. Tools → Serial Monitor öffnen
-4. Baudrate auf **115200** stellen
-
-### Linux / macOS: minicom
-
-```bash
-# minicom installieren
-sudo apt install minicom    # Debian/Ubuntu
-brew install minicom        # macOS
-
-# Verbinden
-minicom -b 115200 -D /dev/ttyUSB0
-```
-
-### Linux / macOS: screen
-
-```bash
-screen /dev/ttyUSB0 115200
-# Beenden: Strg+A, dann K
-```
-
 ### Linux / macOS: picocom (empfohlen)
 
 ```bash
-# picocom installieren
-sudo apt install picocom    # Debian/Ubuntu
-brew install picocom        # macOS
-
-# Verbinden
+sudo apt install minicom   # oder: brew install picocom
 picocom -b 115200 /dev/ttyUSB0
 # Beenden: Strg+A, dann Strg+X
 ```
@@ -211,13 +183,12 @@ picocom -b 115200 /dev/ttyUSB0
 ## Typische Boot-Ausgabe (erfolgreich)
 
 ```
-I (0) boot: ESP-IDF v5.1.x
+I (0) boot: ESP-IDF v6.0.2
 I (xxx) boot: Secure Boot disabled
 I (xxx) boot: Flash Mode: QIO
 I (xxx) boot: Compile time: ...
-I (xxx) boot: ELF file SHA256: ...
 I (xxx) cpu_start: Starting scheduler on PRO CPU.
-I (xxx) HB-RF-ETH: Version 2.1.7 starting
+I (xxx) HB-RF-ETH: Version 2.2.4-Beta.1 starting
 I (xxx) HB-RF-ETH: Ethernet init
 I (xxx) HB-RF-ETH: HTTP server started
 I (xxx) HB-RF-ETH: Radio module detected: HM-MOD-RPI-PCB
@@ -230,31 +201,23 @@ I (xxx) HB-RF-ETH: Radio module detected: HM-MOD-RPI-PCB
 ### „Failed to connect to ESP32"
 
 1. Platine manuell in Flash-Modus versetzen (BOOT-Button, siehe oben)
-2. Baudrate auf 460800 oder 115200 reduzieren:
-   ```bash
-   esptool.py --port COM3 --baud 115200 write_flash 0x10000 firmware.bin
-   ```
-3. Anderes USB-Kabel testen (Datenkabel, kein Ladekabel)
+2. Baudrate auf 460800 oder 115200 reduzieren
+3. Anderes USB-Kabel testen (**Datenkabel**, kein reines Ladekabel)
 4. Anderen USB-Port am PC testen
 5. USB-Hub entfernen (direkte Verbindung)
 
-### „Wrong boot mode detected" / „Chip not supported"
-
-- Platine manuell in Flash-Modus versetzen
-- `--before default_reset` weglassen und BOOT-Button manuell drücken
-
 ### Kein COM-Port unter Windows
 
-- CP210x USB-UART-Treiber installieren:
-  [Silicon Labs CP210x Treiber](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
+CP210x USB-UART-Treiber installieren:
+[Silicon Labs CP210x Treiber](https://www.silabs.com/developers/usb-to-uart-bridge-vcp-drivers)
 
 ---
 
 ## Nach der Recovery
 
 1. Platine per mDNS oder IP aufrufen
-2. Mit Passwort `admin` anmelden
-3. **Passwort sofort ändern!**
+2. Mit **Benutzername `admin`** und **Passwort `admin`** anmelden
+3. Beim ersten Login wird ein **Passwortwechsel erzwungen**
 4. Einstellungen neu konfigurieren: [[Konfiguration]]
 
 Weitere Hilfe: [[Fehlerbehebung]]
