@@ -8,7 +8,9 @@ Willkommen im offiziellen Wiki der **HB-RF-ETH-ng** Firmware – der modernisier
 
 Die Firmware ermöglicht es, ein HomeMatic Funkmodul (**HM-MOD-RPI-PCB** oder **RPI-RF-MOD**) über das Netzwerk (Ethernet) an eine CCU-Instanz (debmatic, piVCCU3, OpenCCU) anzubinden – ohne direkte GPIO-Verbindung.
 
-![Mobile Tour](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/docs/mobile_tour.gif)
+![Dashboard (NewDesign)](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/01_Dashboard.png)
+
+> Das Dashboard im experimentellen **NewDesign** (Smaragdgrüne Industrie-Palette). Mehr Screenshots auf der [[Web-UI]]-Seite.
 
 ## Schnellstart
 

@@ -59,20 +59,48 @@ Die Wahl wird in `localStorage` gespeichert und kann jederzeit über den Sprachw
 
 ## Seiten-Übersicht
 
+> Alle folgenden Screenshots zeigen das experimentelle **NewDesign** (Smaragdgrüne Industrie-Palette).
+
+### Login (`/login`)
+Vollbild-Seite ohne Shell – Anmeldung mit **Benutzername + Passwort**, Link „Passwort vergessen?" für den Token-Reset-Flow. Dreiblättriges Marken-Logo mit festem Warm-Gradient.
+
+![Login](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/12_Login.png)
+
 ### Dashboard (`/`)
 Startseite mit Systemübersicht: Status-Chips (Ethernet online/offline, LAN), Stats-Grid mit Metrik-Karten (Uptime, CPU, Speicher, Spannung, Temperatur), Funkmodul-Infos (Typ, Seriennummer, Firmware, MACs, SGTIN), Supporter-Badge und Reset-Reason.
+
+![Dashboard](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/01_Dashboard.png)
 
 ### Monitoring (`/monitoring`)
 Konfiguration der fünf Monitoring-Systeme (SNMP, CheckMK, MQTT, **Prometheus**, **Syslog**) und der Event-Benachrichtigungen (Webhook/Telegram/E-Mail). Fünf dynamische Status-Chips im Hero zeigen den Live-Zustand. Pro-Ziel-Verbindungstests verfügbar.
 
+![Monitoring](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/02_Monitoring.png)
+
 ### Einstellungen (`/settings`)
 Sechs Tabs:
-- **Allgemein** – Hostname, Sicherheit (Benutzername, Supporter-Key)
+- **Allgemein** – Hostname, Sicherheit (Benutzername, Supporter-Key), LED-Programme
 - **Netzwerk** – IPv4/IPv6, DHCP/statisch, CCU-IP, DNS
 - **Zeit** – Zeitquelle (NTP/DCF77/GPS), NTP-Server, DCF-Offset, GPS-Baudrate
 - **Backup** – Konfiguration exportieren/importieren
 - **Lizenz** – Lizenz- und Urheberrechtshinweise (siehe unten)
 - **Experimental** – experimentelle Funktionen (siehe unten)
+
+![Einstellungen – Allgemein](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/03_Settings_Allgemein.png)
+
+<details>
+<summary>Weitere Settings-Tabs (Netzwerk, Zeit, Backup, Lizenz, Experimental)</summary>
+
+![Einstellungen – Netzwerk](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/04_Settings_Netzwerk.png)
+
+![Einstellungen – Zeit](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/05_Settings_Zeit.png)
+
+![Einstellungen – Backup](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/06_Settings_Backup.png)
+
+![Einstellungen – Lizenz](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/07_Settings_Lizenz.png)
+
+![Einstellungen – Experimental](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/08_Settings_Experimental.png)
+
+</details>
 
 #### Lizenz-Tab
 
@@ -99,14 +127,22 @@ Hier befinden sich Funktionen, die noch getestet werden. Eine Warnung weist dara
 ### Firmware (`/firmware`)
 Update-Verwaltung: Datei-Upload, Online-URL, **Release-Archiv-Browser** (aus dem Flash, offline-fähig), Beta-Kanal-Umschaltung, Supporter-Key. Zeigt OTA-Status-Maschine mit Live-Fortschritt. Update-Banner oben + Mini-Punkt in der Navigation bei verfügbarer neuer Version.
 
+![Firmware](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/09_Firmware.png)
+
 ### Systemlog (`/systemlog`)
 **Live-Log über WebSocket** (`/api/log/stream`, bis zu 4 parallele Tabs) – ersetzt das frühere Polling. Persistierter Ring-Buffer aktivierbar/deaktivierbar, Log-Download, und ein **Teilen**-Button (lädt einen redigierten Diagnose-Report zu einem Paste-Service hoch).
+
+![Systemlog](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/10_Systemlog.png)
 
 ### Passwort ändern (`/change-password`)
 Passwortwechsel mit Bestätigung des aktuellen Passworts. Wird beim ersten Login erzwungen.
 
 ### Über (`/about`)
 Projekt- und Fork-Informationen, Versionsnummer (live aus `/sysinfo.json`).
+
+![Über](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/11_Ueber.png)
+
+![Über](https://raw.githubusercontent.com/Xerolux/HB-RF-ETH-ng/main/screenshots/newdesign/11_Ueber.png)
 
 ## Interaktive Elemente
 
