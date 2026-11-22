@@ -17,6 +17,10 @@ Lade die aktuelle `firmware_*.bin` aus den [GitHub Releases](https://github.com/
 
 ### 2. esptool.py verwenden
 
+Verwende alle Dateien aus demselben Release. Ersetze `firmware.bin` in den Beispielen durch den tatsächlichen Dateinamen. Das stabile Release v2.4.1 enthält `ota_data_initial.bin`. Bei älteren Releases ohne diese Datei entfällt das Paar `0xd000 ota_data_initial.bin`. Die OTA-Datenpartition muss dann für den Start aus `ota_0` leer sein.
+
+Wenn die Datei fehlt, kannst du auf einer bereits benutzten Platine bei bekannter HB-RF-ETH-ng-Partitionstabelle gezielt nur die OTA-Bootauswahl zurücksetzen. Führe dafür vor dem Schreiben `esptool.py --chip esp32 --port COM3 erase_region 0xd000 0x2000` aus und passe den Port an. Mit esptool v5 lautet das entsprechende Unterkommando `erase-region`. Bei einer fabrikneuen, leeren Platine entfällt dieser Schritt.
+
 ```bash
 pip install esptool
 
